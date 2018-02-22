@@ -56,3 +56,31 @@
 
   This method simply stops the server from running nicely, and closes all client connections. If the server isn't 
   running yet, it will raise `quicknet.utils.NotRunningError`
+
+## run(self)
+
+  This method binds the server to the computer, and accepts all connections on that port. When a **NEW** client
+  joins, it emits "CONNECTION" with the conn socket object, and the address of the client. It the spawns a worker
+  for that client, and starts listening for connections. If you want this to run synchronously, call `run`, if
+  you want it to be a thread, call `start` instead. It then adds to the worker to the server's `clients` property.
+
+## start(self)
+  
+  Does the same thing as `run`, but does it as a thread.
+
+## broadcast(self, handler: str, *args, **kwargs)
+
+  * handler **|** *arg*
+
+    **Type:** `str`
+    
+    This is the name of the listener, that will be triggered for each client.
+
+  * args and kwargs **|** *both*
+    
+    **Type:** `anything`
+    
+    This is the data that will be passed into the listeners
+
+  This does the same thing, that `quicknet.worker.emit` does, however iterates through each client, and emits
+  the data that was passed in. 
