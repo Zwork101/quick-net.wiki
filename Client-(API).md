@@ -15,8 +15,9 @@
   * tasks **|** `queue.Queue` **|** Not used anymore
   * sock **|** `socket.socket` **|** The socket used to communicate with the server
   * ssl **|** `bool` **|** If True, the socket uses a form of ssl
+  * timeout **|** `int` **|** Amount of seconds the client should wait for a server's response
   
-### [\_\_init\_\_(self, ip: str, port: int, buffer_size: int=2047, family: int=socket.AF_INET, type: int=socket.SOCK_STREAM, use_ssl: bool=True, ssl_data: dict=None)](https://github.com/Zwork101/quick-net/blob/master/quicknet/client.py#L16)
+### [\_\_init\_\_(self, ip: str, port: int, buffer_size: int=2047, family: int=socket.AF_INET, type: int=socket.SOCK_STREAM, use_ssl: bool=True, ssl_data: dict=None, timeout: int=2)](https://github.com/Zwork101/quick-net/blob/master/quicknet/client.py#L16)
   
   * ip **|** `str` **|** IP is the addr of the target computer, in which QServer is running on.
   * port **|** `int` **|** The port, that the target QServer is running on.
@@ -24,6 +25,7 @@
   * family & type **|** `int` **|** The type of socket used for communication see the [socket lib](https://docs.python.org/3/library/socket.html) for details.
   * use_ssl **|** `bool` **|** If True, the socket will be wrapped to use ssl, using `ssl_data`
   * ssl_data **|** `dict` **|** The kwargs to be passed into [wrap_socket](https://docs.python.org/3/library/ssl.html#ssl.wrap_socket)
+  * timeout **|** `int` **|** The amount of time the client will wait for the server's response.
 
 ## [error_handler(callback=None)](https://github.com/Zwork101/quick-net/blob/master/quicknet/client.py#L31)
 
@@ -47,4 +49,34 @@
 
   Closes the socket, and peacefully ends the run loop. If it was run as a thread, the thread will 
   stop.
+
+## [\_\_getitem\_\_](https://github.com/Zwork101/quick-net/blob/master/quicknet/client.py#L44)
+
+  This function allows you to access the server's shared variables. You can do so like 
+  ```py
+  client = QClient("127.0.0.1", 5431)  # Doesn't have to be this port, just the server's port
+  print("Joined as " + client['name'])
+  ``` 
+  This is assuming the server has set a variable. If it hasn't, it returns `None`. Otherwise, if
+  the server isn't responding, and the timeout is passed, a `TimeoutError` is raised. Else wise
+  it returns the value, set by the server.
+
+## [\_\_setitem\_\_](https://github.com/Zwork101/quick-net/blob/master/quicknet/client.py#L54)
   
+  This function allows you to set the server's shared variables. You can do so like
+  ```py
+  client = QClient("127.0.0.1", 531)  # Doesn't have to be this port, just the server's port
+  client["DIRECTION"] = "UP"
+  ```
+  This function won't wait for a response. However, if a response is given, it will log it 
+  at level `DEBUG`. This will do nothing, if the server has locked the sharing of variables.
+
+## [\_\_delitem\_\_](https://github.com/Zwork101/quick-net/blob/master/quicknet/client.py#L58)
+
+  This function allows you to delete the server's shared variables. You can do so like
+  ```py
+  client = QClient("127.0.0.1", 531)  # Doesn't have to be this port, just the server's port
+  del client["JOIN-TIME"]
+  ```
+  This function won't wait for a response. However, if a response is given, it will log it 
+  at level `DEBUG`. This will do nothing, if the server has locked the sharing of variables.
