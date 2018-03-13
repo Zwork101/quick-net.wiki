@@ -11,6 +11,8 @@
   * server **|** `quicknet.server.QServer` **|** The server this worker belongs to.
   * closed **|** `bool` **|** True is the worker is running, False other wise.
   * info **|** `dict` **|** Designated area to store information about the client.
+  * shared **|** `dict` **|** Information that can see and and modified if `lock_sharing` is `False`.
+  * lock_sharing **|** `bool` **|** If `False`, client can set and delete variables. If `True`, only can see.
 
 ### [\_\_init\_\_(self, id: str, conn: socket.socket, manager)](https://github.com/Zwork101/quick-net/blob/master/quicknet/worker.py#L12)
 
